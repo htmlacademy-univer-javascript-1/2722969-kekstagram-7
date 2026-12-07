@@ -1395,3 +1395,16 @@ main {
 .hidden {
   display: none;
 }
+
+.img-upload__error {
+  max-width: 450px;
+  margin: 0 auto 15px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #ff6b6b;
+}
+
+.img-upload__field-wrapper--error .text__hashtags,
+.img-upload__field-wrapper--error .text__description {
+  outline: 2px solid #ff6b6b;
+}
