@@ -33,6 +33,7 @@ const initEffects = () => {
 
     const effect = EFFECTS[currentEffect];
     const value = Number(slider.noUiSlider.get());
+
     effectLevelInput.value = value;
     previewImage.style.filter = `${effect.filter}(${value}${effect.unit})`;
   });
@@ -51,12 +52,14 @@ const initEffects = () => {
     }
 
     currentEffect = evt.target.value;
+
     if (currentEffect === 'none') {
       resetEffects();
       return;
     }
 
     const effect = EFFECTS[currentEffect];
+
     effectContainer.classList.remove('hidden');
     slider.noUiSlider.updateOptions({
       range: { min: effect.min, max: effect.max },
