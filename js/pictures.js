@@ -1,3 +1,4 @@
+
 import { openBigPicture } from './photo-viewer.js';
 
 const picturesContainer = document.querySelector('.pictures');
@@ -13,9 +14,7 @@ const createThumbnail = ({ url, description, likes, comments }) => {
   image.src = url;
   image.alt = description;
   thumbnail.querySelector('.picture__likes').textContent = likes;
-  thumbnail.querySelector('.picture__comments').textContent = Array.isArray(comments)
-    ? comments.length
-    : comments;
+  thumbnail.querySelector('.picture__comments').textContent = comments.length;
 
   return thumbnail;
 };
@@ -26,10 +25,12 @@ const renderThumbnails = (photos) => {
   photos.forEach((photo) => {
     const thumbnail = createThumbnail(photo);
 
-    thumbnail.addEventListener('click', (evt) => {
+    const onThumbnailClick = (evt) => {
       evt.preventDefault();
       openBigPicture(photo);
-    });
+    };
+
+    thumbnail.addEventListener('click', onThumbnailClick);
 
     fragment.append(thumbnail);
   });
@@ -42,4 +43,3 @@ const renderThumbnails = (photos) => {
 };
 
 export { renderThumbnails };
-

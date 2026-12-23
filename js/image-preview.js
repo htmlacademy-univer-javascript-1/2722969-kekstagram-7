@@ -1,42 +1,48 @@
-const initImagePreview = () => {
-  const uploadForm = document.querySelector('.img-upload__form');
-  const fileInput = uploadForm.querySelector('.img-upload__input');
-  const previewImage = uploadForm.querySelector('.img-upload__preview img');
-  const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
-  const defaultImage = previewImage.getAttribute('src');
 
+import { uploadForm, fileInput, previewImage } from './upload-form-elements.js';
+
+const effectPreviews = uploadForm.querySelectorAll('.effects__preview');
+const defaultImage = previewImage.src;
+
+const initImagePreview = () => {
   let previewUrl = null;
 
-  const resetPreview = () => {
-    previewImage.src = defaultImage;
-
-    effectPreviews.forEach((preview) => {
-      preview.style.backgroundImage = '';
-    });
-
+  const revokePreviewUrl = () => {
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
       previewUrl = null;
     }
   };
 
-  fileInput.addEventListener('change', () => {
+  const onFormReset = () => {
+    previewImage.src = defaultImage;
+
+    effectPreviews.forEach((preview) => {
+      preview.style.backgroundImage = '';
+    });
+
+    revokePreviewUrl();
+  };
+
+  const onFileInputChange = () => {
     const file = fileInput.files[0];
 
     if (!file) {
       return;
     }
 
-    resetPreview();
+    revokePreviewUrl();
+
     previewUrl = URL.createObjectURL(file);
     previewImage.src = previewUrl;
 
     effectPreviews.forEach((preview) => {
       preview.style.backgroundImage = `url("${previewUrl}")`;
     });
-  });
+  };
 
-  uploadForm.addEventListener('reset', resetPreview);
+  fileInput.addEventListener('change', onFileInputChange);
+  uploadForm.addEventListener('reset', onFormReset);
 };
 
 export { initImagePreview };

@@ -1,3 +1,6 @@
+
+import { isEscapeKey } from './util.js';
+
 const COMMENTS_STEP = 5;
 
 const bigPicture = document.querySelector('.big-picture');
@@ -48,20 +51,36 @@ const renderComments = () => {
     ' комментариев'
   );
 
-  commentsLoader.classList.toggle(
-    'hidden',
-    shownCommentsCount >= photoComments.length
-  );
+  const isAllCommentsShown = shownCommentsCount >= photoComments.length;
+
+  commentsLoader.classList.toggle('hidden', isAllCommentsShown);
+
+  if (isAllCommentsShown) {
+    commentsLoader.removeEventListener('click', onCommentsLoaderClick);
+  } else {
+    commentsLoader.addEventListener('click', onCommentsLoaderClick);
+  }
 };
+
+function onCommentsLoaderClick() {
+  renderComments();
+}
 
 const closeBigPicture = () => {
   bigPicture.classList.add('hidden');
   document.body.classList.remove('modal-open');
+
   document.removeEventListener('keydown', onDocumentKeydown);
+  commentsLoader.removeEventListener('click', onCommentsLoaderClick);
+  closeButton.removeEventListener('click', onCloseButtonClick);
 };
 
+function onCloseButtonClick() {
+  closeBigPicture();
+}
+
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     closeBigPicture();
   }
@@ -75,19 +94,15 @@ const openBigPicture = ({ url, description, likes, comments }) => {
 
   photoComments = comments;
   shownCommentsCount = 0;
-  commentsList.innerHTML = '';
-
-  commentCount.classList.remove('hidden');
-  commentsLoader.classList.remove('hidden');
-
-  renderComments();
+  commentsList.replaceChildren();
 
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-};
 
-commentsLoader.addEventListener('click', renderComments);
-closeButton.addEventListener('click', closeBigPicture);
+  renderComments();
+
+  document.addEventListener('keydown', onDocumentKeydown);
+  closeButton.addEventListener('click', onCloseButtonClick);
+};
 
 export { openBigPicture };

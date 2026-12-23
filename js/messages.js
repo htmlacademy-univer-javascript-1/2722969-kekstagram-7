@@ -1,13 +1,24 @@
+
+import { isEscapeKey } from './util.js';
+
+const messageTemplates = {
+  success: document.querySelector('#success').content.querySelector('.success'),
+  error: document.querySelector('#error').content.querySelector('.error'),
+};
+
+const picturesContainer = document.querySelector('.pictures');
+
 const showMessage = (type) => {
-  const template = document.querySelector(`#${type}`).content;
-  const message = template.querySelector(`.${type}`).cloneNode(true);
+  const message = messageTemplates[type].cloneNode(true);
   const button = message.querySelector(`.${type}__button`);
   const wasModalOpen = document.body.classList.contains('modal-open');
   const previousFocus = document.activeElement;
 
   const closeMessage = () => {
-    message.remove();
     document.removeEventListener('keydown', onDocumentKeydown, true);
+    message.removeEventListener('click', onMessageClick);
+
+    message.remove();
 
     if (!wasModalOpen) {
       document.body.classList.remove('modal-open');
@@ -19,18 +30,18 @@ const showMessage = (type) => {
   };
 
   function onDocumentKeydown(evt) {
-    if (evt.key === 'Escape') {
+    if (isEscapeKey(evt)) {
       evt.preventDefault();
       evt.stopPropagation();
       closeMessage();
     }
   }
 
-  message.addEventListener('click', (evt) => {
-    if (evt.target === message || evt.target.closest(`.${type}__button`)) {
+  function onMessageClick(evt) {
+    if (evt.target === message || button.contains(evt.target)) {
       closeMessage();
     }
-  });
+  }
 
   if (type === 'error') {
     message.querySelector('.error__title').textContent = 'Не удалось отправить фотографию';
@@ -39,7 +50,10 @@ const showMessage = (type) => {
 
   document.body.append(message);
   document.body.classList.add('modal-open');
+
+  message.addEventListener('click', onMessageClick);
   document.addEventListener('keydown', onDocumentKeydown, true);
+
   button.focus();
 };
 
@@ -51,7 +65,7 @@ const showLoadError = () => {
   message.classList.add('data-error');
   message.setAttribute('role', 'alert');
   message.textContent = 'Не удалось загрузить фотографии. Обновите страницу, чтобы попробовать ещё раз.';
-  document.querySelector('.pictures').prepend(message);
+  picturesContainer.prepend(message);
 };
 
 export { showSuccessMessage, showErrorMessage, showLoadError };
